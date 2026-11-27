@@ -8,11 +8,7 @@
 
 简体中文 · [English](README_EN.md)
 
-[![Agent Skill](https://img.shields.io/badge/Agent_Skill-Codex_%7C_Claude_Code_%7C_Open_Standard-2ea44f)](#快速开始)
-[![Python](https://img.shields.io/badge/Python-3.9%2B_Stdlib_(NLP_Optional)-3776ab)](#本地统计与语言学量化脚本)
-[![Languages](https://img.shields.io/badge/Papers-Chinese_%26_English-orange)](#中英文与边界说明)
-[![Tests](https://img.shields.io/badge/Script_Tests-29_Cases_(library_%2B_linguistics)-brightgreen)](#验证与测试)
-[![License: MIT](https://img.shields.io/badge/License-MIT-lightgrey)](LICENSE)
+[![Agent Skill](https://img.shields.io/badge/Agent_Skill-Codex_%7C_Claude_Code-2ea44f)](#快速开始) [![Python](https://img.shields.io/badge/Python-3.9%2B_Stdlib-3776ab)](#本地统计与语言学量化脚本) [![Languages](https://img.shields.io/badge/Papers-Chinese_%26_English-orange)](#中英文与边界说明) [![Tests](https://img.shields.io/badge/Tests-29_Cases-brightgreen)](#验证与测试) [![License: MIT](https://img.shields.io/badge/License-MIT-lightgrey)](LICENSE)
 
 *不做泛泛的 PDF 摘要，不给千篇一律的模板套话——把顶会/顶刊范文拆成可回查、可量化、可迁移的写作方法论。*
 
@@ -24,7 +20,7 @@
 
 ## 为什么不是又一个“论文摘要工具”？
 
-写论文真正卡壳的，往往不是“看不懂这篇论文讲了什么”，而是**“知道目标会议/期刊的范文写得好，却拆不出它为什么好，也迁移不到自己的实验材料上”**。
+写论文真正卡壳的，往往不是“看不懂这篇论文讲了什么”，而是 **“知道目标会议/期刊的范文写得好，却拆不出它为什么好，也迁移不到自己的实验材料上”**。
 
 | 维度 | 普通 PDF 摘要 / 精读工具 | 通用论文写作 Prompt | **Paper Deconstruction** |
 | :--- | :--- | :--- | :--- |
@@ -369,3 +365,9 @@ paper-deconstruction/
 - **投稿适配与写作技能架构**：[K-Dense-AI/scientific-agent-skills (venue-templates)](https://github.com/K-Dense-AI/scientific-agent-skills/tree/main/skills/venue-templates)、[Yila-AI](https://github.com/Yila-AI/awesome-research-skills)、[SNL-UCSB/paper-writing-skill](https://github.com/SNL-UCSB/paper-writing-skill)、[Best-Paper-Writing-Skill](https://github.com/gulucaptain/Best-Paper-Writing-Skill)、[PaperSpine](https://github.com/WUBING2023/PaperSpine)、[WenyuChiou/academic-writing-skills](https://github.com/WenyuChiou/academic-writing-skills)
 
 欢迎提交 Issue 或 PR 补充中文论文端到端样例、跨学科拆解案例或解析器适配经验。本项目基于 [MIT License](LICENSE) 开源。
+
+---
+
+## 友情链接
+
+欢迎访问 [LINUX DO](https://linux.do/)，交流开源工具、AI 工作流与最新技术主题。

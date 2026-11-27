@@ -8,11 +8,7 @@
 
 [简体中文](README.md) · English
 
-[![Agent Skill](https://img.shields.io/badge/Agent_Skill-Codex_%7C_Claude_Code_%7C_Open_Standard-2ea44f)](#quick-start)
-[![Python](https://img.shields.io/badge/Python-3.9%2B_Stdlib_(NLP_Optional)-3776ab)](#local-measurement--stylometry-scripts)
-[![Languages](https://img.shields.io/badge/Papers-Chinese_%26_English-orange)](#languages--scope-boundaries)
-[![Tests](https://img.shields.io/badge/Script_Tests-29_Cases_(library_%2B_linguistics)-brightgreen)](#validation--tests)
-[![License: MIT](https://img.shields.io/badge/License-MIT-lightgrey)](LICENSE)
+[![Agent Skill](https://img.shields.io/badge/Agent_Skill-Codex_%7C_Claude_Code-2ea44f)](#quick-start) [![Python](https://img.shields.io/badge/Python-3.9%2B_Stdlib-3776ab)](#local-measurement--stylometry-scripts) [![Languages](https://img.shields.io/badge/Papers-Chinese_%26_English-orange)](#languages--scope-boundaries) [![Tests](https://img.shields.io/badge/Tests-29_Cases-brightgreen)](#validation--tests) [![License: MIT](https://img.shields.io/badge/License-MIT-lightgrey)](LICENSE)
 
 *Not another generic PDF summarizer or boilerplate prompt pack — turn real target-venue exemplars into traceable, quantified, reusable writing workflows grounded in your own evidence.*
 
@@ -373,3 +369,9 @@ Works alongside whatever literature search and PDF parsers are already available
 - **Venue adaptation & academic writing skills**: [K-Dense-AI/scientific-agent-skills (venue-templates)](https://github.com/K-Dense-AI/scientific-agent-skills/tree/main/skills/venue-templates), [Yila-AI](https://github.com/Yila-AI/awesome-research-skills), [SNL-UCSB/paper-writing-skill](https://github.com/SNL-UCSB/paper-writing-skill), [Best-Paper-Writing-Skill](https://github.com/gulucaptain/Best-Paper-Writing-Skill), [PaperSpine](https://github.com/WUBING2023/PaperSpine), [WenyuChiou/academic-writing-skills](https://github.com/WenyuChiou/academic-writing-skills)
 
 Issues and PRs are welcome — especially full-paper Chinese walkthroughs, cross-discipline examples, and parser integrations. Released under the [MIT License](LICENSE).
+
+---
+
+## Community
+
+Visit [LINUX DO](https://linux.do/) to explore open-source tools, AI workflows, and community discussions.
