@@ -61,9 +61,19 @@ Save observations in a searchable library and filter by section, function, field
 
 The Skill handles both Chinese and English papers and can explain them in either language or both. Length estimates combine Chinese characters, words written in Latin script, and numeric tokens. Use the venue's official rules for submission counts. [Structure analysis notes (中文)](skills/paper-deconstruction/references/structure.md)
 
+## Optional linguistic analysis
+
+Profile an English sample paper or draft to inspect sentence-length variation, academic metadiscourse, and vocabulary overlap between adjacent sentences. Install the spaCy English model and PyBiber to add grammatical and register analysis. Run the command from the repository root to count the seven body sentences in the StageReplay example.
+
+```bash
+python skills/paper-deconstruction/scripts/linguistics.py profile examples/osdi-abstract-demo/abstract.md
+```
+
+When a saved reference profile lacks a TTR/MATTR method marker, comparison skips lexical diversity and prompts you to rebuild the profile. [Dependencies, draft comparison, and metric interpretation (中文)](skills/paper-deconstruction/references/linguistics.md)
+
 ## Library commands
 
-The helpers use the Python standard library. They measure and search reviewed records, combining keyword queries with filters. Paper discovery, full-text retrieval, and PDF parsing use the tools available in the current environment. Run the commands from the repository root and replace `paper-materials` and `PAPER_ID` with your library and record ID.
+`library.py` uses the Python standard library to measure and search reviewed records, combining keyword queries with filters. Paper discovery, full-text retrieval, and PDF parsing use the tools available in the current environment. Run the commands from the repository root and replace `paper-materials` and `PAPER_ID` with your library and record ID.
 
 ```bash
 python skills/paper-deconstruction/scripts/library.py measure ./paper-materials/papers/PAPER_ID/record.json

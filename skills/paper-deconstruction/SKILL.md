@@ -23,7 +23,7 @@ description: 按用户指定的刊会、专业、年份和文章类型寻找范�
 | 选择与取得范文 | [selection.md](references/selection.md) | 候选表、选择理由、全文与出版信息 |
 | 拆结构 | [structure.md](references/structure.md) | 标题树、段落数、篇幅比例、图文分布 |
 | 拆逻辑 | [logic.md](references/logic.md) | 逐段功能、删除后的损失、段间关系、关键句间衔接与全文论证线 |
-| 拆语言 | [language.md](references/language.md) | 四类功能句式、语言风格、原文依据和使用条件 |
+| 拆语言 | [language.md](references/language.md)、[linguistics.md](references/linguistics.md)（可选量化） | 四类功能句式、语言风格、语料库语言学定量画像、原文依据和使用条件 |
 | 拆细节 | [details.md](references/details.md) | 原表原图、图表安排、引用嵌入、排版观察 |
 | 讲解、入库与辅助撰写 | [library.md](references/library.md) | 可对照的讲解、record.json、可检索素材与复用说明 |
 | 定制写作指南与可选 Skill | [writing-guide.md](references/writing-guide.md) | 适用范围、分节写法、来源与条件，以及经用户选择创建的独立写作 Skill |
@@ -53,15 +53,17 @@ description: 按用户指定的刊会、专业、年份和文章类型寻找范�
 
 ## 本地执行
 
-目录、记录字段及脚本输出见 [library.md](references/library.md)。将下方 `SKILL_DIR` 替换为本技能目录，`LIBRARY` 替换为本次用户指定或项目内的素材库；命令是示意，路径按实际 shell 正确引用。
+素材库目录、记录字段和输出见 [library.md](references/library.md)。英文语言画像的依赖、输入和指标见 [linguistics.md](references/linguistics.md)。将下方 `SKILL_DIR` 替换为本技能目录，`LIBRARY` 替换为本次用户指定或项目内的素材库。
 
 ```text
 python SKILL_DIR/scripts/library.py measure LIBRARY/papers/PAPER_ID/record.json --output LIBRARY/papers/PAPER_ID/measurements.json
 python SKILL_DIR/scripts/library.py index LIBRARY --output LIBRARY/index.json
 python SKILL_DIR/scripts/library.py search LIBRARY/index.json --query "研究缺口" --kind logic --venue-type conference
+python SKILL_DIR/scripts/linguistics.py profile PAPER_1.pdf PAPER_2.tex --output work/corpus_profile.json
+python SKILL_DIR/scripts/linguistics.py compare DRAFT.tex --baseline work/corpus_profile.json --top 12
 ```
 
-脚本基于已核对的段落记录统计，不负责从 PDF 换行自动判段，也不替代语义分析。索引为普通文件和关键词检索；只有用户工作流确实需要时才增加 Zotero 或语义检索适配。不要将关键词结果称为向量语义检索。
+素材库脚本根据已核对的段落记录统计。索引使用普通文件，按关键词和元数据检索。只有用户工作流确实需要时才增加 Zotero 或语义检索适配。语言画像提供量化观察，解释结果时回到原文核对。
 
 ## 交付
 

@@ -59,9 +59,19 @@ Windows 使用用户目录下的 `.codex/skills/paper-deconstruction/`。如果�
 
 支持中文和英文论文，讲解可以用中文、英文或双语。篇幅统计对汉字、拉丁字母书写的词和数字使用混合计量，投稿字数以官方口径为准。[结构分析说明](skills/paper-deconstruction/references/structure.md)
 
+## 可选的语言学分析
+
+对英文范文或草稿生成语言画像，观察句长节奏、学术元话语和相邻句的词汇重叠。安装 spaCy 英文模型和 PyBiber 后，还可分析语法与语域特征。下面的命令从仓库根目录运行，StageReplay 示例会统计出 7 句正文。
+
+```bash
+python skills/paper-deconstruction/scripts/linguistics.py profile examples/osdi-abstract-demo/abstract.md
+```
+
+对照旧画像时，若缺少 TTR/MATTR 方法标记，工具会跳过词汇多样性并提示重建画像。[安装依赖、比较草稿和解读指标](skills/paper-deconstruction/references/linguistics.md)
+
 ## 素材库命令
 
-辅助脚本只用 Python 标准库，从核对后的记录统计和检索。检索按关键词与筛选条件取交集。论文发现、全文获取和 PDF 解析由当前环境里的工具提供。以下命令从仓库根目录运行，其中 `paper-materials` 和 `PAPER_ID` 需要换成自己的素材库和记录标识。
+`library.py` 只用 Python 标准库，从核对后的记录统计和检索。检索按关键词与筛选条件取交集。论文发现、全文获取和 PDF 解析由当前环境里的工具提供。以下命令从仓库根目录运行，其中 `paper-materials` 和 `PAPER_ID` 需要换成自己的素材库和记录标识。
 
 ```bash
 python skills/paper-deconstruction/scripts/library.py measure ./paper-materials/papers/PAPER_ID/record.json
