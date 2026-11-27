@@ -2,7 +2,7 @@
 
 <img src="assets/hero-banner.jpg" alt="Paper Deconstruction — Reverse-Engineer Target-Venue Papers into Reusable Writing Skills" width="100%" />
 
-# Paper Deconstruction
+# Paper Deconstruction · 论文拆解与写作素材库
 
 **从目标刊会范文中逆向拆解结构、逻辑、语言与版面，沉淀可检索写作素材库与你的专属写作 Skill**
 
