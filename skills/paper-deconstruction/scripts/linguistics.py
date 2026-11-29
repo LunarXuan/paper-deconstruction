@@ -126,11 +126,36 @@ BIBER_LABELS = {
     "f_67_neg_analytic": "Analytic negation (not)",
 }
 
+HEADING_PREFIX = r"^[ \t]*(?:#{1,6}[ \t]+)?(?:(?:\d+(?:\.\d+)*|[A-Z])[.)]?[ \t]+)?"
+HEADING_END = r"[ \t]*(?:#{1,6}[ \t]*)?\r?$"
 TAIL_HEADING_RE = re.compile(
-    r"(?im)^\s*(?:#{1,4}\s*)?(?:(?:\d+|[A-Z])\.?\s+)?"
-    r"(?:references|bibliography|appendix(?:\s+[A-Z0-9]+)?|appendices|"
-    r"acknowledg(?:e)?ments?|supplementary\s+material(?:s)?|"
-    r"ethics\s+statement|broader\s+impact|reproducibility\s+statement|disclaimer)\b.*$"
+    HEADING_PREFIX
+    + r"(?:references(?:[ \t]+and[ \t]+notes)?|bibliography|(?:literature|works)[ \t]+cited"
+    r"|参考文献|參考文獻|引用文献|引用文獻"
+    r"|appendi(?:x|ces)(?:[ \t]+(?:[A-Z][0-9]*|[0-9]+))?"
+    r"|(?:online|supplemental|supplementary)[ \t]+appendix"
+    r"|(?:electronic[ \t]+)?supplement(?:al|ary)?"
+    r"(?:[ \t]+(?:materials?(?:[ \t]+and[ \t]+methods)?|information|data|methods|figures|tables))?"
+    r"|supporting[ \t]+(?:information|materials?|data)"
+    r"|(?:附录|附錄)(?:[ \t]*[A-Z0-9]+)?|补充(?:材料|信息|数据)|補充(?:材料|資訊|資料))"
+    r"(?:[ \t]*[:：–—][ \t]*[^\r\n]*|\.)?"
+    + HEADING_END,
+    re.IGNORECASE | re.MULTILINE,
+)
+DECLARATION_HEADING_RE = re.compile(
+    HEADING_PREFIX + r"(?:acknowledg(?:e)?ments?|ethics[ \t]+statement|broader[ \t]+impact"
+    r"|reproducibility[ \t]+statement|disclaimer)" + HEADING_END,
+    re.IGNORECASE | re.MULTILINE,
+)
+BODY_HEADING_RE = re.compile(
+    HEADING_PREFIX + r"(?:introduction|background|(?:materials[ \t]+and[ \t]+)?methods?|results?"
+    r"|findings|discussion|conclusions?|experiments?|evaluation|related[ \t]+work"
+    r"|引言|背景|研究方法|实验|实验结果|结果|讨论|结论)" + HEADING_END,
+    re.IGNORECASE | re.MULTILINE,
+)
+CONTENTS_HEADING_RE = re.compile(
+    HEADING_PREFIX + r"(?:table[ \t]+of[ \t]+contents|contents|目录|目錄)" + HEADING_END,
+    re.IGNORECASE | re.MULTILINE,
 )
 
 
@@ -262,15 +287,24 @@ def strip_latex(
     return "\n\n".join(paras)
 
 
-def _trim_tail_sections(text: str, min_ratio: float = 0.35) -> str:
-    """Trim References / Appendix / Disclaimer / Acknowledgments tails past min_ratio of text."""
-    cutoff = len(text)
-    threshold = int(len(text) * min_ratio)
-    for m in TAIL_HEADING_RE.finditer(text):
-        if m.start() >= threshold:
-            cutoff = min(cutoff, m.start())
-            break
-    return text[:cutoff]
+def _trim_tail_sections(text: str) -> str:
+    """Cut at a standalone back-matter heading, ignoring entries in an opening contents list."""
+    contents = CONTENTS_HEADING_RE.search(text)
+    headings = sorted(
+        [(m.start(), m.end(), True) for m in TAIL_HEADING_RE.finditer(text)]
+        + [(m.start(), m.end(), False) for m in DECLARATION_HEADING_RE.finditer(text)]
+    )
+    for start, end, end_of_body in headings:
+        if contents and contents.start() < start:
+            preceding = text[contents.end():start]
+            if not re.search(r"(?m)^[^.!?。！？\r\n]{12,}[.!?。！？](?=[ \t\r\n]|$)", preceding):
+                continue
+        if not end_of_body:
+            next_tail = TAIL_HEADING_RE.search(text, end)
+            if BODY_HEADING_RE.search(text, end, next_tail.start() if next_tail else len(text)):
+                continue
+        return text[:start]
+    return text
 
 
 DISCLAIMER_PARA_RE = re.compile(
@@ -290,7 +324,7 @@ def strip_markdown(raw: str, body_only: bool = True) -> str:
     if body_only:
         # Remove explicit Disclaimer sections at any position before tail trimming
         body = re.sub(r"(?ims)^#{1,4}\s*(?:[\d.]+\s+)?disclaimer\b.*?(?=^#{1,4}\s|\Z)", "\n\n", body)
-        body = _trim_tail_sections(body, min_ratio=0.35)
+        body = _trim_tail_sections(body)
     body = re.sub(r"!\[[^\]]*\]\([^)]+\)", " ", body)
     body = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", body)
     body = re.sub(r"(?m)^\s*\|.*\|\s*$", "", body)
@@ -400,7 +434,7 @@ def load_text(
     else:
         text = re.sub(r"-\n([a-z])", r"\1", raw)
         if body_only:
-            text = _trim_tail_sections(text, min_ratio=0.35)
+            text = _trim_tail_sections(text)
         paras = [re.sub(r"\s+", " ", p).strip() for p in re.split(r"\n\s*\n", text)]
         paras = [p for p in paras if len(p.split()) >= 5]
         text = "\n\n".join(paras)

@@ -21,6 +21,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from linguistics import load_text
+
 SCRIPT = Path(__file__).resolve().parent / "linguistics.py"
 HAS_SPACY = False
 try:
@@ -33,7 +35,7 @@ except Exception:
 
 def run_cli(*cli_args: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        [sys.executable, str(SCRIPT), *cli_args],
+        [sys.executable, "-B", str(SCRIPT), *cli_args],
         capture_output=True,
         text=True,
         encoding="utf-8",
@@ -42,6 +44,45 @@ def run_cli(*cli_args: str) -> subprocess.CompletedProcess[str]:
 
 
 class LinguisticsAnalyzerTests(unittest.TestCase):
+    def test_pdf_body_boundaries_keep_results_and_exclude_back_matter(self) -> None:
+        try:
+            import pymupdf
+        except ImportError:
+            self.skipTest("PyMuPDF is required for PDF boundary tests.")
+        main = (
+            "Introduction\nWe test a method on two samples.\n"
+            "Ethics statement\nWe obtained consent before collecting the samples.\n"
+            "Appendix A provides extra examples.\nResults\nThe established main result remains visible."
+        )
+        tail = "\n".join(["This citation or supplement text must stay outside body statistics."] * 30)
+        headings = ("References", "Supplementary Information", "Supporting Information", "Appendix A: Details")
+        with tempfile.TemporaryDirectory() as tmp:
+            for index, heading in enumerate(headings):
+                with self.subTest(heading=heading):
+                    path = Path(tmp) / f"paper-{index}.pdf"
+                    with pymupdf.open() as doc:
+                        doc.new_page().insert_text((50, 50), main, fontsize=10)
+                        doc.new_page().insert_text((50, 50), f"{heading}\n{tail}", fontsize=10)
+                        doc.save(path)
+                    body = load_text(path)
+                    self.assertIn("Appendix A provides extra examples.", body)
+                    self.assertIn("The established main result remains visible.", body)
+                    self.assertNotIn("outside body statistics", body)
+                    self.assertIn("outside body statistics", load_text(path, body_only=False))
+
+    def test_markdown_contents_entry_and_numbered_back_matter(self) -> None:
+        document = (
+            "# Contents\nIntroduction ........ 1\nReferences\n\n"
+            "# Introduction\nWe analyze a real experiment with two comparison groups.\n\n"
+            "## 5.2 参考文献\nThese citations have a very different language style.\n"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "paper.md"
+            path.write_text(document, encoding="utf-8")
+            body = load_text(path)
+        self.assertIn("two comparison groups", body)
+        self.assertNotIn("different language style", body)
+
     def test_readme_stage_replay_abstract_has_seven_prose_sentences(self) -> None:
         abstract = SCRIPT.parents[3] / "examples" / "osdi-abstract-demo" / "abstract.md"
         if not abstract.is_file():

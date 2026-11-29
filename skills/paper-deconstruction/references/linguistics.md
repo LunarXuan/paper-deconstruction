@@ -16,6 +16,7 @@
 脚本位置：`SKILL_DIR/scripts/linguistics.py`
 
 * **推荐输入优先级**：优先传入本技能拆解流程已核对边界的 **`record.json`**（默认仅取 `in_main_body: true` 且 `count_in_body: true` 的正文段落，避免把免责声明、页眉或图注算进正文）；也支持多文件 `.tex`（先去行首与行尾注释，再递归展开**仅限稿件根目录内**的 `\input`/`\include`）、`.md`（过滤虚构/免责声明块与尾部章节）、`.txt` 与 `.pdf`（默认剥离 `References`/`Appendix` 尾部，可用 `--full-text` 保留全文）。
+* **直接读取 PDF 的边界**。默认根据独立的参考文献、附录和补充材料标题切分正文。标题被扫描、错序或遗漏时，使用已核对的 `record.json`。
 * **防覆盖保护**：`profile --output` 与 `compare --json` 均复用 `library.py` 的 `protected_paths` + `samefile()` 守卫，覆盖保护输入稿件、展开子文件、`source/` 目录、`materials[].source.asset` 登记的外部资产以及 `--baseline` 文件。
 * **同口径比较守卫**：`compare` 前自动核对分析引擎（`spacy_*` vs 纯 Python）、spaCy 模型与 `body_only` 范围；口径不一致时跳过受影响指标的 Z-score 并明确提示。
 * **旧画像兼容性**。旧画像缺少 TTR/MATTR 方法标记时，`compare` 跳过词汇多样性，继续比较其他可比指标，并提示用原范文重新运行 `profile` 生成画像。

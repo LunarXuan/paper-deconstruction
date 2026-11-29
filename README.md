@@ -8,11 +8,11 @@
 
 简体中文 · [English](README_EN.md)
 
-[![Agent Skill](https://img.shields.io/badge/Agent_Skill-Codex_%7C_Claude_Code-2ea44f)](#快速开始) [![Python](https://img.shields.io/badge/Python-3.9%2B_Stdlib-3776ab)](#本地统计与语言学量化脚本) [![Languages](https://img.shields.io/badge/Papers-Chinese_%26_English-orange)](#中英文与边界说明) [![Tests](https://img.shields.io/badge/Tests-29_Cases-brightgreen)](#验证与测试) [![License: MIT](https://img.shields.io/badge/License-MIT-lightgrey)](LICENSE)
+[![Agent Skill](https://img.shields.io/badge/Agent_Skill-Codex_%7C_Claude_Code-2ea44f)](#快速开始) [![Zotero](https://img.shields.io/badge/Zotero-Local_Read--Only-cc2936)](#从本地-zotero-论文库直接拆解) [![Python](https://img.shields.io/badge/Python-3.10%2B_Stdlib-3776ab)](#本地统计与语言学量化脚本) [![Tests](https://img.shields.io/badge/Tests-38_Cases-brightgreen)](#验证与测试) [![License: MIT](https://img.shields.io/badge/License-MIT-lightgrey)](LICENSE)
 
-*不做泛泛的 PDF 摘要，不给千篇一律的模板套话——把顶会/顶刊范文拆成可回查、可量化、可迁移的写作方法论。*
+*不做泛泛的 PDF 摘要，不给千篇一律的模板套话——支持直连本地 Zotero 论文库或按目标刊会选范文，拆成可回查、可量化、可迁移的写作方法论。*
 
-[核心差异](#为什么不是又一个论文摘要工具) · [OSDI 实战演示](#三步看完整演示从三篇-osdi-范文到新摘要) · [工作流架构](#端到端工作流) · [五大核心能力](#核心能力) · [快速开始](#快速开始) · [量化脚本](#本地统计与语言学量化脚本) · [验证与测试](#验证与测试)
+[核心差异](#为什么不是又一个论文摘要工具) · [Zotero 本地直连](#从本地-zotero-论文库直接拆解) · [OSDI 实战演示](#三步看完整演示从三篇-osdi-范文到新摘要) · [工作流架构](#端到端工作流) · [核心能力](#核心能力) · [快速开始](#快速开始) · [量化脚本](#本地统计与语言学量化脚本) · [验证与测试](#验证与测试)
 
 </div>
 
@@ -68,7 +68,8 @@
 
 ```mermaid
 flowchart LR
-    A["1. 投稿目标与研究方向\n(刊会 / Track / 年份 / 文体)"] --> B["2. 范文筛选与全文核验\n(区分预印本 / 出版版 / 投稿要求)"]
+    A["1a. 投稿目标与研究方向\n(刊会 / Track / 年份 / 文体)"] --> B["2. 范文核验与正文确认\n(区分预印本 / 出版版 / 排除补充材料)"]
+    Z["1b. 本地 Zotero 论文库\n(单篇 / 分类集合含子集合 / 全库)"] --> B
     B --> C["3. 四层深度拆解\n结构 → 逻辑 → 语言 → 细节"]
     C --> D["4. 本地可检索素材库\n(analysis.md + record.json + 原图表)"]
     C -. "可选英文量化" .-> E["语料库语言学画像\n(Biber 67 维 / POS 模板 / Hyland)"]
@@ -76,6 +77,30 @@ flowchart LR
     D --> G["6. 汇总专属写作指南\n(多篇横向对比 + 出处回查)"]
     E -. "草稿 Z-score 偏差定位" .-> F
     G -. "可选：一键编译" .-> H["独立可复用写作 Skill\n(私有数据留在原项目)"]
+```
+
+---
+
+## 从本地 Zotero 论文库直接拆解
+
+现在可以直接读取你电脑上的 **本地 Zotero 论文库**，免去手动翻找、复制和上传 PDF 的麻烦，支持三种拆解粒度：
+
+| 拆解范围 | 直接这样说 | 处理规则与细节 |
+| :--- | :--- | :--- |
+| **拆指定论文** | `用 $paper-deconstruction 读取我的 Zotero 论文库，拆解《论文题名》。` | 支持完整/部分题名、DOI、8 位条目/附件 key，以及 `zotero://select/…`、`zotero://open-pdf/…` 链接 |
+| **拆指定集合** | `用 $paper-deconstruction 读取我的 Zotero 论文库，拆解「多智能体/医疗」集合中的论文。` | 自动递归**包含所有子集合**，跨多个集合的同一条目**自动去重只处理一次**；同名集合可用层级路径或集合链接区分 |
+| **拆全库** | `用 $paper-deconstruction 读取并拆解我的 Zotero 论文库。` | 省略范围即默认处理本地全库；批量任务自动跳过缺失/待核对条目并在交付时汇总清单 |
+
+### 本地安全与正文核验机制
+
+- **纯标准库只读访问，不改动 Zotero 原库**：[`scripts/zotero_local.py`](skills/paper-deconstruction/scripts/zotero_local.py) 仅依赖 Python 3.10+ 标准库，以 **SQLite 只读方式**直接查询本地 `~/Zotero/zotero.sqlite`（支持 `--data-dir` 指定自定义数据目录及 `--attachment-base-dir` 定位相对路径链接附件），**无需开启 Zotero 本地 API**，也不修改或覆盖 Zotero 原件。
+- **自动过滤补充材料，确保只拆正文 PDF**：自动识别附件标签与文件名中的 Supplement / Supporting Information / 附录，并核对 PDF 前几页与正文结构；同一条目含多版正文时默认优先**正式出版版 → 录用作者稿 → 预印本**。完整说明见 [`references/zotero.md`](skills/paper-deconstruction/references/zotero.md)。
+
+```bash
+# 从仓库根目录快速预览本地 Zotero 候选清单（只读，不修改原库）
+python skills/paper-deconstruction/scripts/zotero_local.py "论文题名或 DOI"
+python skills/paper-deconstruction/scripts/zotero_local.py --collection "多智能体/医疗"
+python skills/paper-deconstruction/scripts/zotero_local.py --all
 ```
 
 ---
@@ -216,6 +241,7 @@ cp -R skills/paper-deconstruction ~/.claude/skills/paper-deconstruction
 
 | 你的科研任务 | 建议用法 |
 | :--- | :--- |
+| **直连本地 Zotero 拆解** | 指定论文题名/DOI、分类集合（含子集合自动去重）或省略范围拆全库 |
 | **按目标刊会选范文 + 完整拆解** | 指定方向、拟投会议/期刊与年份，自动筛文、四层拆解并入库 |
 | **精拆手里已有的一篇 PDF** | 传入本地 PDF 与重点学习的章节（如 Method / Experiments），保留原图表 |
 | **中英文跨语种拆解学习** | 英文论文中文讲解、保留英文模板；或中文论文提炼英文重写动作 |
@@ -301,9 +327,10 @@ python skills/paper-deconstruction/scripts/library.py search ./paper-materials/i
 
 ## 验证与测试
 
-- **29 项自动化脚本单元测试**：
+- **38 项自动化脚本单元测试**：
   - [`test_library.py`](skills/paper-deconstruction/scripts/test_library.py)（**23 项**）：覆盖中英文混合计量、父子章节去重、非正文排除、异常记录告警、原件与硬链接防覆盖保护、联合筛选与零命中处理。
-  - [`test_linguistics.py`](skills/paper-deconstruction/scripts/test_linguistics.py)（**6 项**）：覆盖 StageReplay 7 句复现、`profile`/`compare` 闭环、原件防覆盖、LaTeX 注释剥离与根目录越界防护、`TTR(<=200alpha)` 精确边界、跨引擎守卫及缺失 `spaCy` 模型时的纯 Python 自动降级。
+  - [`test_linguistics.py`](skills/paper-deconstruction/scripts/test_linguistics.py)（**8 项**）：覆盖 StageReplay 7 句复现、`profile`/`compare` 闭环、原件防覆盖、LaTeX 注释剥离与根目录越界防护、`TTR(<=200alpha)` 精确边界、跨引擎守卫及缺失 `spaCy` 模型时的纯 Python 自动降级。
+  - [`test_zotero_local.py`](skills/paper-deconstruction/scripts/test_zotero_local.py)（**7 项**）：覆盖按题名/DOI/链接查找、集合与子集合递归去重、同名集合冲突提示、存储/链接附件路径解析及补充材料识别。
 - **真实论文与示例验证**：
   - **ACL 2024 英文整篇试用**：[Speculative Contrastive Decoding](https://aclanthology.org/2024.acl-short.5/)（ACL 2024 Short Papers）——完整通读 9 页、逐段标注 20 个正文来源单元、沉淀 45 条素材、核对 5 图 2 表并实测四类检索查询。
   - **OSDI 三篇范文演示**：[`examples/osdi-abstract-demo/`](examples/osdi-abstract-demo/deconstruction.md)——覆盖 TensorFlow、Ray、TVM 三篇论文的章节骨架、完整摘要、关键引言承接段与指定图表。
@@ -312,6 +339,7 @@ python skills/paper-deconstruction/scripts/library.py search ./paper-materials/i
 # 从仓库根目录运行全部脚本测试
 python -B skills/paper-deconstruction/scripts/test_library.py
 python -B skills/paper-deconstruction/scripts/test_linguistics.py
+python -B skills/paper-deconstruction/scripts/test_zotero_local.py
 ```
 
 ---
@@ -337,7 +365,8 @@ paper-deconstruction/
     └── paper-deconstruction/              # 可直接安装的 Agent Skill
         ├── SKILL.md                       # Skill 入口：任务路由、原则与工作流
         ├── agents/openai.yaml             # 展示元数据
-        ├── references/                    # 9 份按阶段按需读取的规范文档（渐进式披露）
+        ├── references/                    # 10 份按阶段按需读取的规范文档（按需加载）
+        │   ├── zotero.md                  # 本地 Zotero 论文库只读定位与正文核验
         │   ├── selection.md               # 选文与版本核验
         │   ├── structure.md               # 结构层：两遍阅读与计量口径
         │   ├── logic.md                   # 逻辑层：逐段功能、删除损失与句链
@@ -348,10 +377,12 @@ paper-deconstruction/
         │   ├── writing-guide.md           # 多篇对比与专属写作指南归纳
         │   └── writing-skill.md           # Meta-Skill：指南编译为独立 Skill
         └── scripts/
+            ├── zotero_local.py            # 本地 Zotero 只读检索（单篇 / 集合 / 全库）
             ├── library.py                 # 计量、校验、建索引与检索（纯标准库）
             ├── linguistics.py             # 语料库语言学量化引擎（支持自动降级）
+            ├── test_zotero_local.py       # 7 项本地 Zotero 解析与去重测试
             ├── test_library.py            # 23 项素材库测试
-            └── test_linguistics.py        # 6 项语言学与安全守卫测试
+            └── test_linguistics.py        # 8 项语言学与安全守卫测试
 ```
 
 ---

@@ -8,11 +8,11 @@
 
 [简体中文](README.md) · English
 
-[![Agent Skill](https://img.shields.io/badge/Agent_Skill-Codex_%7C_Claude_Code-2ea44f)](#quick-start) [![Python](https://img.shields.io/badge/Python-3.9%2B_Stdlib-3776ab)](#local-measurement--stylometry-scripts) [![Languages](https://img.shields.io/badge/Papers-Chinese_%26_English-orange)](#languages--scope-boundaries) [![Tests](https://img.shields.io/badge/Tests-29_Cases-brightgreen)](#validation--tests) [![License: MIT](https://img.shields.io/badge/License-MIT-lightgrey)](LICENSE)
+[![Agent Skill](https://img.shields.io/badge/Agent_Skill-Codex_%7C_Claude_Code-2ea44f)](#quick-start) [![Zotero](https://img.shields.io/badge/Zotero-Local_Read--Only-cc2936)](#deconstruct-directly-from-your-local-zotero-library) [![Python](https://img.shields.io/badge/Python-3.10%2B_Stdlib-3776ab)](#local-measurement--stylometry-scripts) [![Tests](https://img.shields.io/badge/Tests-38_Cases-brightgreen)](#validation--tests) [![License: MIT](https://img.shields.io/badge/License-MIT-lightgrey)](LICENSE)
 
-*Not another generic PDF summarizer or boilerplate prompt pack — turn real target-venue exemplars into traceable, quantified, reusable writing workflows grounded in your own evidence.*
+*Not another generic PDF summarizer or boilerplate prompt pack — read papers directly from your local Zotero library or discover target-venue exemplars, turning them into traceable, quantified, reusable writing workflows grounded in your own evidence.*
 
-[Why This Tool](#why-not-another-pdf-summarizer) · [OSDI Live Demo](#see-the-workflow-in-three-steps-from-3-osdi-papers-to-a-new-abstract) · [Pipeline](#end-to-end-workflow) · [Core Capabilities](#core-capabilities) · [Quick Start](#quick-start) · [CLI Scripts](#local-measurement--stylometry-scripts) · [Validation](#validation--tests)
+[Why This Tool](#why-not-another-pdf-summarizer) · [Local Zotero](#deconstruct-directly-from-your-local-zotero-library) · [OSDI Live Demo](#see-the-workflow-in-three-steps-from-3-osdi-papers-to-a-new-abstract) · [Pipeline](#end-to-end-workflow) · [Core Capabilities](#core-capabilities) · [Quick Start](#quick-start) · [CLI Scripts](#local-measurement--stylometry-scripts) · [Validation](#validation--tests)
 
 </div>
 
@@ -68,7 +68,8 @@ Next: [Reproduce the demo](examples/osdi-abstract-demo/README_EN.md#reproduce-th
 
 ```mermaid
 flowchart LR
-    A["1. Target Venue & Topic\n(Venue / Track / Years / Type)"] --> B["2. Exemplar Selection & Audit\n(Preprint vs Published vs CFP Rules)"]
+    A["1a. Target Venue & Topic\n(Venue / Track / Years / Type)"] --> B["2. Exemplar Audit & Main PDF Check\n(Preprint vs Published / Exclude Supplements)"]
+    Z["1b. Local Zotero Library\n(Single Item / Collection Tree / Full Library)"] --> B
     B --> C["3. Four-Layer Deconstruction\nStructure → Logic → Language → Details"]
     C --> D["4. Searchable Local Asset Library\n(analysis.md + record.json + Original Displays)"]
     C -. "Optional English NLP" .-> E["Corpus Stylometry Baseline\n(Biber 67D / POS Templates / Hyland)"]
@@ -76,6 +77,30 @@ flowchart LR
     D --> G["6. Cross-Paper Writing Guide\n(Traceable Locators & Conditions)"]
     E -. "Draft Z-score Audit" .-> F
     G -. "Optional Compilation" .-> H["Standalone Custom Writing Skill\n(Private Data Stays in Project)"]
+```
+
+---
+
+## Deconstruct Directly from Your Local Zotero Library
+
+You can now point the Skill directly at your **local Zotero library** — no manual PDF hunting, copying, or uploading required — with three scope options:
+
+| Scope | Example Prompt | Behavior & Safeguards |
+| :--- | :--- | :--- |
+| **Single Paper** | `Use $paper-deconstruction to read my Zotero library and deconstruct "<Paper Title>".` | Matches full/partial title, DOI, 8-char item/attachment key, or `zotero://select/…` / `zotero://open-pdf/…` links |
+| **Collection (+ Subcollections)** | `Use $paper-deconstruction to read my Zotero library and deconstruct the papers in collection "Multi-Agent/Medical".` | Recursively includes **all subcollections** and **deduplicates items** appearing in multiple collections so each paper is processed once |
+| **Entire Library** | `Use $paper-deconstruction to read and deconstruct my Zotero library.` | Omitting a scope processes your entire local library; batch runs skip missing/unverified PDFs and report a clear summary at delivery |
+
+### Read-Only Local Access & Main-PDF Verification
+
+- **Pure Python standard library, read-only SQLite**: [`scripts/zotero_local.py`](skills/paper-deconstruction/scripts/zotero_local.py) queries local `~/Zotero/zotero.sqlite` in **read-only mode** (Python 3.10+, supports custom `--data-dir` and linked-attachment `--attachment-base-dir`). **No Zotero local API needs to be enabled**, and your Zotero originals are never modified.
+- **Automatic supplement filtering & version preference**: Flags Supplement / Supporting Information / Appendix attachments by Zotero tags and filenames, checks opening pages to verify main-body structure, and prefers **published edition → accepted manuscript → preprint** when multiple PDFs exist. See [`references/zotero.md` (中文)](skills/paper-deconstruction/references/zotero.md).
+
+```bash
+# Inspect local Zotero candidates from the repository root (strictly read-only)
+python skills/paper-deconstruction/scripts/zotero_local.py "Paper Title or DOI"
+python skills/paper-deconstruction/scripts/zotero_local.py --collection "Multi-Agent/Medical"
+python skills/paper-deconstruction/scripts/zotero_local.py --all
 ```
 
 ---
@@ -217,6 +242,7 @@ cp -R skills/paper-deconstruction ~/.claude/skills/paper-deconstruction
 
 | What You Want to Do | Recommended Invocation |
 | :--- | :--- |
+| **Read directly from local Zotero** | Specify a paper title/DOI, a collection (recursively deduplicated), or omit scope to process the full library |
 | **Select exemplars + full 4-layer analysis** | Give your topic, target venue, and years; get vetted exemplars + searchable library |
 | **Deconstruct a local PDF** | Point to your PDF and focus sections (e.g., Method / Experiments) with original displays |
 | **Cross-lingual study (CN ↔ EN)** | Explain an English paper in Chinese while preserving English abstract templates (or vice versa) |
@@ -305,9 +331,10 @@ python skills/paper-deconstruction/scripts/library.py search ./paper-materials/i
 
 ## Validation & Tests
 
-- **29 Automated Script Unit Tests**:
+- **38 Automated Script Unit Tests**:
   - [`test_library.py`](skills/paper-deconstruction/scripts/test_library.py) (**23 tests**): Mixed CN/EN token counting, non-double-counted nested sections, non-body exclusions, malformed-record & broken-link diagnostics, source/hard-link overwrite protection, multi-filter search, and zero-hit handling.
-  - [`test_linguistics.py`](skills/paper-deconstruction/scripts/test_linguistics.py) (**6 tests**): StageReplay 7-sentence verification, `profile`/`compare` round-trip, overwrite protection, LaTeX comment stripping & root-directory jail, exact `TTR(<=200alpha)` vs `MATTR(100)` boundary, cross-engine mismatch guard, and pure-Python fallback without `spaCy`.
+  - [`test_linguistics.py`](skills/paper-deconstruction/scripts/test_linguistics.py) (**8 tests**): StageReplay 7-sentence verification, `profile`/`compare` round-trip, overwrite protection, LaTeX comment stripping & root-directory jail, exact `TTR(<=200alpha)` vs `MATTR(100)` boundary, cross-engine mismatch guard, and pure-Python fallback without `spaCy`.
+  - [`test_zotero_local.py`](skills/paper-deconstruction/scripts/test_zotero_local.py) (**7 tests**): Title/DOI/Zotero-URL lookup, recursive collection + subcollection deduplication, duplicate collection disambiguation, stored/linked attachment resolution, and supplement detection.
 - **Real-Paper Walkthroughs**:
   - **Full English ACL 2024 Trial**: [Speculative Contrastive Decoding](https://aclanthology.org/2024.acl-short.5/) (ACL 2024 Short Papers) — 9 full pages read, 20 body source units annotated paragraph-by-paragraph, 45 library materials indexed, 5 figures & 2 tables verified, and 4 search queries exercised.
   - **Three-Paper OSDI Demo**: [`examples/osdi-abstract-demo/`](examples/osdi-abstract-demo/deconstruction_EN.md) — section outlines, full abstracts, selected introduction passages, and display references across TensorFlow, Ray, and TVM.
@@ -316,6 +343,7 @@ python skills/paper-deconstruction/scripts/library.py search ./paper-materials/i
 # Run all script unit tests from the repository root
 python -B skills/paper-deconstruction/scripts/test_library.py
 python -B skills/paper-deconstruction/scripts/test_linguistics.py
+python -B skills/paper-deconstruction/scripts/test_zotero_local.py
 ```
 
 ---
@@ -341,7 +369,8 @@ paper-deconstruction/
     └── paper-deconstruction/              # Installable Agent Skill package
         ├── SKILL.md                       # Main entry point: routing, rules, and workflow
         ├── agents/openai.yaml             # Display metadata
-        ├── references/                    # 9 staged reference guides (progressive disclosure)
+        ├── references/                    # 10 staged reference guides (progressive disclosure)
+        │   ├── zotero.md                  # Local Zotero read-only lookup & main-PDF verification
         │   ├── selection.md               # Target-venue selection & version auditing
         │   ├── structure.md               # Layer 1: two-pass reading & counting rules
         │   ├── logic.md                   # Layer 2: paragraph roles, omission loss & sentence chains
@@ -352,10 +381,12 @@ paper-deconstruction/
         │   ├── writing-guide.md           # Multi-paper synthesis into writing guides
         │   └── writing-skill.md           # Meta-Skill compilation guidelines
         └── scripts/
+            ├── zotero_local.py            # Local Zotero read-only reader (item / collection / full library)
             ├── library.py                 # Measurement, validation, indexing & search (stdlib)
             ├── linguistics.py             # Corpus-linguistics stylometry engine (with fallback)
+            ├── test_zotero_local.py       # 7 local Zotero lookup & deduplication unit tests
             ├── test_library.py            # 23 library unit tests
-            └── test_linguistics.py        # 6 stylometry & safety-guard unit tests
+            └── test_linguistics.py        # 8 stylometry & safety-guard unit tests
 ```
 
 ---
